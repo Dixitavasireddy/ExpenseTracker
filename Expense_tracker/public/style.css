@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.auth-card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+h2 { color: #1a202c; margin-bottom: 10px; font-size: 24px; }
+p { color: #718096; margin-bottom: 30px; font-size: 14px; }
+
+.input-group { margin-bottom: 20px; }
+label { display: block; font-weight: 600; margin-bottom: 8px; color: #4a5568; font-size: 14px; }
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    box-sizing: border-box; /* Crucial for layout */
+}
+
+input:focus { outline: 2px solid #667eea; border-color: transparent; }
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover { background: #5a67d8; }
+
+.link-text { text-align: center; margin-top: 20px; font-size: 14px; color: #718096; }
+.link-text a { color: #667eea; text-decoration: none; font-weight: 700; }
+
+/* Add this to your existing style.css */
+small { font-size: 12px; }
+header h1 { font-size: 28px; color: #2d3748; }
+.stat-card label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #718096; }
+.stat-card h2 { margin-top: 10px; font-size: 32px; }

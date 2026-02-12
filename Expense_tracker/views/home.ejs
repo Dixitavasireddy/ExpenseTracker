@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Expense Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            display: block;
+            background: #f0f2f5;
+            padding: 20px;
+            height: auto;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card h2 {
+            margin: 10px 0 0;
+            font-size: 28px;
+            color: #1e293b;
+        }
+
+        /* Expenses Table */
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .expense-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.2s;
+        }
+
+        .expense-row:hover {
+            background: #f8fafc;
+        }
+
+        .expense-info h4 { margin: 0; color: #334155; }
+        .expense-info small { color: #94a3b8; }
+
+        .expense-amount {
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        /* Modal Logic */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .btn-add {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            background: #f1f5f9;
+            color: #475569;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    
+    <div class="header-flex">
+        <div>
+            <h1 style="color: #1e293b;">Hello, <%= user %>!</h1>
+            <p style="color: #64748b;">Here is your financial summary.</p>
+        </div>
+        <a href="/login" style="color: #ef4444; font-weight: 600; text-decoration: none;">Logout</a>
+    </div>
+
+    <% if (setupRequired) { %>
+        <div style="display: flex; justify-content: center; margin-top: 50px;">
+            <div class="auth-card" style="box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                <h2>Account Setup</h2>
+                <p>Please enter your details to start tracking.</p>
+                <form action="/setup" method="POST">
+                    <input type="hidden" name="email" value="<%= email %>">
+                    
+                    <div class="input-group">
+                        <label>Initial Balance ($)</label>
+                        <input type="number" name="balance" placeholder="e.g. 5000" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Monthly Income ($)</label>
+                        <input type="number" name="income" placeholder="e.g. 3200" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Average Monthly Spend ($)</label>
+                        <input type="number" name="averageSpend" placeholder="e.g. 1200">
+                    </div>
+                    <button type="submit">Save & Continue</button>
+                </form>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <label>Total Balance</label>
+                <h2 style="color: #10b981;">$<%= userData.totalBalance.toLocaleString() %></h2>
+            </div>
+            <div class="stat-card">
+                <label>Monthly Income</label>
+                <h2 style="color: #6366f1;">$<%= userData.monthlyIncome.toLocaleString() %></h2>
+            </div>
+            <div class="stat-card">
+                <label>Avg Spend Goal</label>
+                <h2>$<%= userData.avgSpend.toLocaleString() %></h2>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="header-flex">
+                <h3>Recent Transactions</h3>
+                <button class="btn-add" onclick="openModal()">+ Add Expense</button>
+            </div>
+
+            <div id="expenseList">
+                <% if (expenses && expenses.length > 0) { %>
+                    <% expenses.forEach(expense => { %>
+                        <div class="expense-row">
+                            <div class="expense-info">
+                                <h4><%= expense.title %></h4>
+                                <small><%= new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></small>
+                            </div>
+                            <div class="expense-amount">
+                                -$<%= expense.amount.toLocaleString() %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p style="text-align: center; color: #94a3b8; padding: 20px;">No transactions yet. Click the button above to add one!</p>
+                <% } %>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<div id="expenseModal" class="modal">
+    <div class="modal-content">
+        <h2>Add Expense</h2>
+        <form action="/add-expense" method="POST">
+            <input type="hidden" name="email" value="<%= email %>">
+            
+            <div class="input-group">
+                <label>Item Name</label>
+                <input type="text" name="title" placeholder="What did you buy?" required>
+            </div>
+            <div class="input-group">
+                <label>Amount ($)</label>
+                <input type="number" name="amount" step="0.01" placeholder="0.00" required>
+            </div>
+            
+            <button type="submit" class="btn-add" style="width: 100%;">Save Transaction</button>
+            <button type="button" class="btn-add btn-close" style="width: 100%;" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById('expenseModal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('expenseModal').style.display = 'none';
+    }
+    // Close modal if user clicks outside of it
+    window.onclick = function(event) {
+        let modal = document.getElementById('expenseModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>

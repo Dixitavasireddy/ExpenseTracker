@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-card">
+        <h2>Create Account</h2>
+        <p>Start tracking your expenses today.</p>
+        <form action="/signup" method="POST">
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" name="name" required placeholder="John Doe">
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" required placeholder="john@example.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+            <button type="submit">Sign Up</button>
+        </form>
+        <p class="link-text">Already have an account? <a href="/login">Login</a></p>
+    </div>
+</body>
+</html>
